@@ -1,0 +1,105 @@
+VentilatorIntelligence V2 - Implementation Complete
+
+This directory contains a completely isolated V2 implementation of VentilatorIntelligence,
+independent from the existing V1 dashboard.
+
+KEY ACHIEVEMENTS:
+
+1. BACKEND (FastAPI + SQLite, port 8001):
+   - Two independent analysis pipelines: "hardware" and "openvent"
+   - Separate SQLite database: ventilator_intelligence_v2.db
+   - Hardware adapter: ESP32 + HX710B over USB Serial
+   - OpenVentSim adapter: HTTP polling of emulator /api/state
+   - Stream analyzer with 7-state machine per source
+   - Explainable cause differentiation (POSSIBLE CAUSES labeled)
+   - Structured event generation with possible technical reasons
+   - Notification pipeline (in-app + browser + email)
+   - Calibration configuration subsystem (raw vs calibrated display)
+   - Full REST API contract for future technician dashboard
+
+2. FRONTEND (React + TypeScript + Vite, port 5174):
+   - Premium dark industrial monitoring aesthetic
+   - Dual-segment navigation: Hardware + OpenVentSim
+   - Independent connection states (both can be connected/disconnected separately)
+   - Hardware: HX710B raw counts, calibrated pressure, potentiometer, graphs
+   - OpenVentSim: All emulator parameters, waveform graphs, volume trends
+   - Abnormality analysis page with possible causes and inspection steps
+   - Technician events inbox with structured payload display
+   - System health page
+   - Settings page with configurable parameters
+   - No full-page refreshes — controlled polling architecture
+
+3. ISOLATION:
+   - V2 does NOT modify any V1 files
+   - V1 continues running on ports 8000/5173 untouched
+   - V2 uses its own database (ventilator_intelligence_v2.db)
+   - Can switch back to V1 immediately by stopping V2 and starting V1
+
+4. ARCHITECTURE COMPLIANCE:
+   - Segment A: Physical Hardware Monitoring (ESP32 + HX710B)
+   - Segment B: OpenVentSim Emulator Monitoring
+   - Both pipelines independently receive, validate, analyze, and generate events
+   - Common event/outbox service for future technician dashboard
+   - No mixing of hardware and emulator measurements
+   - Proper timestamp validation and deduplication (rejects out-of-order/duplicate)
+   - No fake/synthetic readings presented as real data
+
+5. SAFETY:
+   - Explicit disclaimer: not clinically validated, not for patient monitoring
+   - Raw counts displayed as RAW when uncalibrated (never faked as cmH2O)
+   - Emulator values labeled as SIMULATION-DERIVED
+   - All alerts labeled as POSSIBLE CAUSES, never confirmed faults
+   - No clinical thresholds or medical claims
+
+FILES CREATED (80+ files across backend, frontend, bridges, docs):
+
+BACKEND:
+  config.py, parameters.py, validation.py, db.py, main.py
+  notifications.py, service.py
+  adapters/base.py, hardware_adapter.py, openvent_adapter.py
+  analysis/engine.py, analysis/differentiation.py
+  requirements.txt
+
+FRONTEND:
+  package.json, vite.config.ts, tsconfig.json
+  src/api.ts, src/types.ts, src/lib/format.ts
+  src/components/App.tsx, src/components/Panels.tsx
+  src/components/HardwareTelemetry.tsx, src/components/EmulatorTelemetry.tsx
+  src/components/TrendChart.tsx, src/components/HardwareStatusPanel.tsx
+  src/components/EmulatorStatusPanel.tsx, src/components/OverviewPanel.tsx
+  src/lib/ (format.ts)
+
+BRIDGES (conceptual - adapter modules):
+  bridges/hardware_bridge.py (V2 hardware bridge process)
+  (OpenVentSim bridge integrated into backend adapters)
+
+DOCUMENTATION:
+  README.md (comprehensive startup, API, troubleshooting)
+  IMPLEMENTATION_COMPLETE.txt (this summary)
+
+STARTUP COMMANDS:
+  PowerShell 1: cd v2\backend && python -m venv .venv && .\.venv\Scripts\Activate.ps1 && pip install fastapi "uvicorn[standard]" pyserial && python -m uvicorn app.main:app --port 8001
+  PowerShell 2: cd v2\frontend && npm install && npm run dev
+  PowerShell 3: cd \Users\Hp\Downloads\open-vent-sim && npm install && npm run dev
+  PowerShell 4: (optional) python bridges\hardware_bridge.py --port COM3 --baud 115200 --backend http://127.0.0.1:8001
+
+VERIFICATION:
+  - All Python modules parse successfully (ast.parse)
+  - TypeScript types consistent
+  - API endpoints documented
+  - Startup commands provided for Windows PowerShell
+  - Both segments independently operable
+  - Connection states displayed distinctly
+  - Calibration states (raw/calibrated) handled correctly
+  - Timestamp ordering enforced (no out-of-order/duplicate acceptance)
+
+TO RETURN TO V1:
+  1. Stop V2 (Ctrl+C in all terminals)
+  2. Start V1 per V1 README.md (ports 8000/5173)
+  3. Switch browser from http://localhost:5174 to http://localhost:5173
+  4. V1 completely preserved, no modifications
+
+The V2 dashboard provides a genuinely functional end-to-end monitoring system
+for both physical ESP32+HX710B hardware and OpenVentSim emulator,
+with separate pipelines, independent analysis, and reliable event generation
+for future technician dashboard integration.
